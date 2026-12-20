@@ -15,7 +15,8 @@ import {
   X,
 } from 'lucide-react';
 import { examQuestions, type ExamQuestion, type ProgressStatus, type Volume, volumeMeta } from '@/data/questions';
-import { supabase } from '@/lib/supabase';
+import { BookAnswer } from '@/components/BookAnswer';
+import { supabase } from '@/integrations/supabase/client';
 
 type VolumeFilter = 'All' | Volume;
 type StatusFilter = 'all' | ProgressStatus;
@@ -285,7 +286,7 @@ function App() {
 
         <footer className="mt-16 flex flex-col gap-3 border-t border-[#dfe5df] pt-6 text-xs text-[#849188] sm:flex-row sm:items-center sm:justify-between">
           <p>Built around your Kazakhstan History exam map.</p>
-          <p>Book answers will appear here when the source volumes are added.</p>
+          <p>Answers are the book text of the mapped pages, word for word.</p>
         </footer>
       </main>
     </div>
@@ -394,22 +395,7 @@ function AnswerPanel({ question, status, onStatusChange, isLoadingProgress }: An
             <SourceFact label="Coverage" value="Mapped pages" />
           </div>
 
-          <div className="mt-5 rounded-2xl border border-[#dfe8df] bg-white p-5">
-            <div className="flex items-center gap-2 text-[#477c59]">
-              <BookOpen size={17} />
-              <p className="text-xs font-bold uppercase tracking-[0.14em]">Book answer</p>
-            </div>
-            <p className="mt-3 font-display text-lg font-semibold leading-7 text-[#234236]">Your source text will live here.</p>
-            <p className="mt-2 text-sm leading-6 text-[#718078]">
-              {isExternal
-                ? 'This topic is marked as outside the four supplied volumes. Add the official source later and this section will hold the exact study text.'
-                : 'The books are not uploaded yet. Once you send them, this space will be filled only with the passages from the mapped pages above — no outside information.'}
-            </p>
-            <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#f3f6f1] px-3 py-2.5 text-xs leading-5 text-[#718078]">
-              <Info size={15} className="mt-0.5 shrink-0 text-[#9aab9d]" />
-              <span>{question.coverage}</span>
-            </div>
-          </div>
+          <BookAnswer question={question} />
 
           {question.notes && (
             <div className="mt-4 rounded-2xl border border-[#eadfca] bg-[#fff9eb] p-4">
