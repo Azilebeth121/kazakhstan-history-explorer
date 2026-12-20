@@ -1,7 +1,7 @@
 import re, os, subprocess, collections, sys
 from multiprocessing import Pool
 from PIL import Image
-ROOT='/dev-server'
+ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
 PDF={'Vol 1':'Қазақ елі тарихы 1 том.pdf','Vol 2':'Қазақ елі тарихы 2 том.pdf','Vol 3':'Қазақ елі тарихы 3 том.pdf','Vol 4':'Kazakhstan_History_Vol4_compressed.pdf'}
 OUT='/tmp/book'
 def needed():
@@ -19,14 +19,17 @@ def work(job):
     txt=f'{OUT}/raw/{k}/{p:03d}.txt'
     ext='jpg' if k=='v4' else 'webp'
     img=f'{OUT}/img/{k}/{p:03d}.{ext}'
-    if os.path.exists(txt) and os.path.exists(img): return 'skip'
+    if os.path.exists(txt): return 'skip'
     base=f'{OUT}/tmp/{k}-{p}'
     try:
         if k=='v4':
-            subprocess.run(['pdfimages','-j','-f',str(p),'-l',str(p),f'{ROOT}/{PDF[vol]}',base],check=True)
-            src=base+'-000.jpg'
-            os.replace(src,img)
-            im=Image.open(img).convert('L'); im=im.resize((im.width*3,im.height*3),Image.LANCZOS); png=base+'.png'; im.save(png)
+            if not os.path.exists(img):
+                subprocess.run(['pdfimages','-j','-f',str(p),'-l',str(p),f'{ROOT}/{PDF[vol]}',base],check=True)
+                os.replace(base+'-000.jpg',img)
+            # Volume 4 is a phone photo with glare: enlarge and threshold locally before reading.
+            import cv2
+            g=cv2.imread(img,0); g=cv2.resize(g,None,fx=3,fy=3,interpolation=cv2.INTER_CUBIC)
+            png=base+'.png'; cv2.imwrite(png,cv2.adaptiveThreshold(g,255,cv2.ADAPTIVE_THRESH_GAUSSIAN_C,cv2.THRESH_BINARY,51,18))
         else:
             subprocess.run(['pdftoppm','-r','300','-f',str(p),'-l',str(p),'-gray','-png','-singlefile',f'{ROOT}/{PDF[vol]}',base],check=True)
             png=base+'.png'

@@ -7,6 +7,8 @@ No word of the book text is rewritten.
 import json, os, re, glob, statistics, sys
 RAW = sys.argv[1] if len(sys.argv) > 1 else '/tmp/book/raw'
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'book')
+# Volume 4's printed numbers are unreadable in the photos; the exam map gives book page = PDF page - 5.
+MAP_OFFSET = {'v4': -5}
 HEADER = re.compile(r'^(\d{1,3}\s+)?[IVXІПШУЦ1-9]{1,5}\s*(тарау|бөлім|болім|бөлiм)\b.{0,90}$', re.I)
 
 def printed_number(lines):
@@ -33,6 +35,8 @@ def paragraphs(text):
                 joined = joined[:-1] + line
             else:
                 joined += ' ' + line
+        letters = sum(ch.isalpha() for ch in joined)
+        if letters < 0.5 * len(joined.replace(' ', '')): continue  # stray marks read from maps and pictures
         out.append(joined)
     return out
 
@@ -49,7 +53,7 @@ for vol in ('v1', 'v2', 'v3', 'v4'):
     data = {}
     for n in sorted(pages):
         near = [offsets[k] for k in sorted(offsets, key=lambda k: abs(k - n))[:7]]
-        off = statistics.mode(near) if near else 0
+        off = MAP_OFFSET.get(vol, statistics.mode(near) if near else 0)
         data[str(n)] = {'b': n + off, 'p': pages[n]}
     json.dump(data, open(f'{OUT}/{vol}.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     print(vol, len(data), 'pages', os.path.getsize(f'{OUT}/{vol}.json') // 1024, 'KB', 'offsets', sorted(set(v['b'] - int(k) for k, v in data.items())))

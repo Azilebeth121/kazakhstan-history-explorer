@@ -66,7 +66,7 @@ function App() {
       (data as ProgressRow[] | null)?.forEach((row: ProgressRow) => {
         nextProgress[row.question_id] = row.status;
       });
-      setProgress(nextProgress);
+      setProgress((current: Record<string, ProgressStatus>) => ({ ...nextProgress, ...current }));
       setIsLoadingProgress(false);
     };
 

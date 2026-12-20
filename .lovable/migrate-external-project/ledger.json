@@ -1,0 +1,8 @@
+[
+  {"capability": "code", "source": "GitHub upload (Bolt React + Vite app)", "outcome": "migrate", "status": "verified", "next_action": null},
+  {"capability": "schema", "source": "supabase/migrations/20261220090203_create_exam_progress.sql", "outcome": "migrate", "status": "verified", "next_action": null},
+  {"capability": "records", "source": "exam_question_progress rows in the old database", "outcome": "migrate", "status": "pending", "next_action": "User can supply a CSV of old readiness marks, or skip"},
+  {"capability": "auth identities", "source": "none (no sign-in)", "outcome": "not applicable", "status": "verified", "next_action": null},
+  {"capability": "authorization", "source": "public read/write policies on exam_question_progress", "outcome": "preserve", "status": "verified", "next_action": null},
+  {"capability": "book answers", "source": "four PDF volumes in the repository", "outcome": "new: page text in public/book", "status": "verified", "next_action": "Volume 4 scan is blurry; a clearer scan would improve its text"}
+]
